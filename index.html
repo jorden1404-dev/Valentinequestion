@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Be My Valentine 💖</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #ff9a9e, #fad0c4); display: flex; justify-content: center; align-items: center; font-family: "Poppins", sans-serif; padding: 20px; }
+    .card { background: #fff; padding: 30px 20px 50px; border-radius: 20px; text-align: center; box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2); width: 100%; max-width: 360px; position: relative; overflow: hidden; }
+    h1 { color: #ff4d6d; margin-bottom: 10px; font-size: 1.8rem; }
+    p { color: #555; margin-bottom: 25px; }
+    .buttons { display: flex; justify-content: center; gap: 20px; }
+    button { padding: 12px 22px; font-size: 16px; border: none; border-radius: 25px; cursor: pointer; transition: 0.3s ease; }
+    #yesBtn { background: #ff4d6d; color: white; }
+    #noBtn { background: #ccc; color: #333; position: relative; user-select: none; }
+    .shy-text { margin-top: 18px; font-size: 14px; color: #ff4d6d; }
+    .gif { width: 100%; max-width: 220px; margin-top: 20px; border-radius: 15px; }
+  </style>
+</head>
+<body>
+  <audio id="noSound" preload="auto">
+    <source src="https://www.myinstants.com/media/sounds/windows-error.mp3" type="audio/mpeg" />
+  </audio>
+  <audio id="yesSound" preload="auto">
+    <source src="https://www.myinstants.com/media/sounds/tadaa.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div class="card" id="card">
+    <h1>Hiee Babyyyy💕</h1>
+    <p>Will you be my Valentine?</p>
+    <div class="buttons">
+      <button id="yesBtn" aria-label="Yes, I will be your valentine">Yes 💖</button>
+      <button id="noBtn" aria-label="No, I will not be your valentine">No 🙈</button>
+    </div>
+    <div class="shy-text">"No" seems a bit shy 😈</div>
+  </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const card = document.getElementById("card");
+    const noSound = document.getElementById("noSound");
+    const yesSound = document.getElementById("yesSound");
+    const yesBtn = document.getElementById("yesBtn");
+
+    function playIfAllowed(audioEl) {
+      // try/catch since some browsers block play until user gesture
+      try { audioEl.currentTime = 0; audioEl.play(); } catch (e) {}
+    }
+
+    function moveNoButton() {
+      playIfAllowed(noSound);
+
+      const padding = 12; // small inner padding
+      const cardW = card.clientWidth;
+      const cardH = card.clientHeight;
+      const btnW = noBtn.offsetWidth;
+      const btnH = noBtn.offsetHeight;
+
+      const maxX = Math.max(0, cardW - btnW - padding);
+      const maxY = Math.max(0, cardH - btnH - padding);
+
+      let x, y, attempts = 0;
+      // avoid landing on top of the yes button
+      const yesRect = yesBtn.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const yesX = yesRect.left - cardRect.left;
+      const yesY = yesRect.top - cardRect.top;
+      const yesW = yesBtn.offsetWidth;
+      const yesH = yesBtn.offsetHeight;
+
+      do {
+        x = Math.random() * maxX;
+        y = Math.random() * maxY;
+        attempts++;
+        const noRight = x + btnW;
+        const noBottom = y + btnH;
+        const overlapsYes = !(noRight < yesX || x > yesX + yesW || noBottom < yesY || y > yesY + yesH);
+        if (!overlapsYes) break;
+      } while (attempts < 12);
+
+      noBtn.style.position = "absolute";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+
+    // mouse hover (desktop)
+    noBtn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") moveNoButton();
+    });
+
+    // touch (mobile) - move on touchstart / pointerdown
+    noBtn.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch") {
+        e.preventDefault();
+        moveNoButton();
+      }
+    });
+
+    // keyboard focus - avoid trapping keyboard users but still be playful
+    noBtn.addEventListener("focus", () => {
+      moveNoButton();
+    });
+
+    // yes button click - fixed: use a string/template literal for innerHTML
+    yesBtn.addEventListener("click", () => {
+      playIfAllowed(yesSound);
+      card.innerHTML = `
+        <h1>YAYYYY 🎉</h1>
+        <p>You just made my day 🥰</p>
+        <img class="gif" src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Celebration" />
+      `;
+    });
+  </script>
+</body>
+</html>
